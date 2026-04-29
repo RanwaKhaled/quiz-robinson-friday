@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Qui es-tu ? Robinson ou Vendredi ?</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a1209;
+      --parchment: #f5edd8;
+      --aged: #e8d8b0;
+      --sepia: #8b6914;
+      --ocean: #2a6478;
+      --coral: #c85a3a;
+      --sand: #d4b483;
+      --forest: #3a5c3a;
+      --cream: #faf4e6;
+      --shadow: rgba(26, 18, 9, 0.15);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background-color: var(--parchment);
+      background-image:
+        radial-gradient(ellipse at 20% 10%, rgba(139, 105, 20, 0.08) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 90%, rgba(42, 100, 120, 0.08) 0%, transparent 60%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      min-height: 100vh;
+      font-family: 'Cormorant Garamond', serif;
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* Decorative top border */
+    .page-border {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 6px;
+      background: repeating-linear-gradient(90deg, var(--sepia) 0px, var(--sepia) 20px, var(--coral) 20px, var(--coral) 22px, var(--ocean) 22px, var(--ocean) 42px, var(--coral) 42px, var(--coral) 44px);
+      z-index: 100;
+    }
+
+    .wrapper {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 60px 30px 80px;
+    }
+
+    /* HEADER */
+    header {
+      text-align: center;
+      margin-bottom: 60px;
+      position: relative;
+    }
+
+    .header-deco {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.85rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--sepia);
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    h1 {
+      font-family: 'DM Serif Display', serif;
+      font-style: italic;
+      font-size: clamp(2.4rem, 6vw, 4rem);
+      line-height: 1.1;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    h1 span {
+      color: var(--ocean);
+      font-style: normal;
+    }
+
+    .subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem;
+      font-style: italic;
+      color: var(--sepia);
+      max-width: 480px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    .ornament {
+      display: block;
+      text-align: center;
+      color: var(--sepia);
+      font-size: 1.4rem;
+      margin: 20px 0;
+      letter-spacing: 0.5em;
+      opacity: 0.6;
+    }
+
+    /* PROGRESS */
+    .progress-wrap {
+      margin-bottom: 40px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .progress-label {
+      font-size: 0.78rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--sepia);
+      white-space: nowrap;
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    .progress-bar-track {
+      flex: 1;
+      height: 3px;
+      background: var(--sand);
+      border-radius: 2px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--sepia), var(--ocean));
+      border-radius: 2px;
+      transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* QUESTION CARD */
+    .question-card {
+      background: var(--cream);
+      border: 1px solid rgba(139, 105, 20, 0.2);
+      border-radius: 2px;
+      padding: 50px 54px;
+      position: relative;
+      box-shadow:
+        4px 4px 0px rgba(139, 105, 20, 0.12),
+        0 20px 60px var(--shadow);
+      animation: pageIn 0.5s ease both;
+    }
+
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Paper fold corner */
+    .question-card::before {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 0; height: 0;
+      border-style: solid;
+      border-width: 0 36px 36px 0;
+      border-color: transparent var(--parchment) transparent transparent;
+    }
+    .question-card::after {
+      content: '';
+      position: absolute;
+      top: 0; right: 0;
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--aged) 45%, transparent 45%);
+    }
+
+    .question-number {
+      font-size: 0.72rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--sepia);
+      margin-bottom: 18px;
+      display: block;
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    .question-text {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--ink);
+      margin-bottom: 36px;
+    }
+
+    /* ANSWERS */
+    .answers {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .answer-btn {
+      background: transparent;
+      border: 1.5px solid rgba(139, 105, 20, 0.28);
+      border-radius: 1px;
+      padding: 16px 22px;
+      cursor: pointer;
+      text-align: left;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.08rem;
+      color: var(--ink);
+      line-height: 1.5;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .answer-btn::before {
+      content: '—';
+      color: var(--sepia);
+      margin-right: 12px;
+      font-style: italic;
+      opacity: 0.5;
+      transition: opacity 0.2s;
+    }
+
+    .answer-btn:hover {
+      background: rgba(139, 105, 20, 0.06);
+      border-color: var(--sepia);
+      transform: translateX(6px);
+    }
+
+    .answer-btn:hover::before { opacity: 1; }
+
+    .answer-btn.selected {
+      background: rgba(42, 100, 120, 0.08);
+      border-color: var(--ocean);
+      color: var(--ocean);
+    }
+
+    .answer-btn.selected::before {
+      content: '✦';
+      color: var(--ocean);
+      opacity: 1;
+    }
+
+    /* NAV */
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 38px;
+    }
+
+    .btn-next {
+      background: var(--ink);
+      color: var(--cream);
+      border: none;
+      padding: 14px 36px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      letter-spacing: 0.15em;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+
+    .btn-next:hover {
+      background: var(--ocean);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(42,100,120,0.3);
+    }
+
+    .btn-next:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn-back {
+      background: none;
+      border: none;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.9rem;
+      color: var(--sepia);
+      cursor: pointer;
+      letter-spacing: 0.1em;
+      padding: 8px 0;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+    }
+    .btn-back:hover { opacity: 1; }
+
+    /* RESULT */
+    .result-card {
+      display: none;
+      animation: pageIn 0.7s ease both;
+    }
+
+    .result-card.visible { display: block; }
+
+    .result-inner {
+      background: var(--cream);
+      border: 1px solid rgba(139, 105, 20, 0.2);
+      padding: 60px 54px;
+      position: relative;
+      box-shadow: 4px 4px 0px rgba(139,105,20,0.12), 0 20px 60px var(--shadow);
+      text-align: center;
+    }
+
+    .result-eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--sepia);
+      margin-bottom: 12px;
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    .result-name {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-style: italic;
+      margin-bottom: 8px;
+      line-height: 1.1;
+    }
+
+    .result-name.robinson { color: var(--forest); }
+    .result-name.vendredi { color: var(--ocean); }
+
+    .result-portrait {
+      width: 220px;
+      height: 280px;
+      margin: 28px auto;
+      border-radius: 1px;
+      overflow: hidden;
+      border: 3px solid var(--aged);
+      box-shadow: 6px 6px 0 rgba(139,105,20,0.15);
+      position: relative;
+    }
+
+    .result-portrait img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: sepia(20%) contrast(1.05);
+    }
+
+    /* Placeholder portrait SVG */
+    .portrait-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+    }
+
+    .robinson .portrait-placeholder { background: rgba(58,92,58,0.1); }
+    .vendredi .portrait-placeholder { background: rgba(42,100,120,0.1); }
+
+    .result-quote {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.1rem;
+      color: var(--sepia);
+      margin: 20px 0 30px;
+      line-height: 1.7;
+    }
+
+    .result-desc {
+      font-size: 1.05rem;
+      color: var(--ink);
+      line-height: 1.8;
+      max-width: 520px;
+      margin: 0 auto 40px;
+    }
+
+    .result-traits {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 40px;
+    }
+
+    .trait-tag {
+      border: 1px solid var(--sepia);
+      padding: 6px 16px;
+      font-size: 0.8rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--sepia);
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    .btn-restart {
+      background: none;
+      border: 1.5px solid var(--ink);
+      padding: 13px 34px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.95rem;
+      letter-spacing: 0.2em;
+      cursor: pointer;
+      color: var(--ink);
+      text-transform: uppercase;
+      transition: all 0.25s ease;
+    }
+
+    .btn-restart:hover {
+      background: var(--ink);
+      color: var(--cream);
+    }
+
+    /* Floating deco elements */
+    .deco-leaf {
+      position: fixed;
+      pointer-events: none;
+      opacity: 0.06;
+      font-size: 8rem;
+      z-index: 0;
+    }
+    .deco-leaf.tl { top: 8%; left: -2%; transform: rotate(-30deg); }
+    .deco-leaf.br { bottom: 8%; right: -2%; transform: rotate(150deg); }
+    .deco-wave {
+      position: fixed;
+      pointer-events: none;
+      opacity: 0.04;
+      font-size: 7rem;
+      z-index: 0;
+    }
+    .deco-wave.tr { top: 15%; right: 2%; }
+    .deco-wave.bl { bottom: 15%; left: 2%; }
+
+    @media (max-width: 600px) {
+      .question-card, .result-inner { padding: 36px 26px; }
+      .wrapper { padding: 40px 18px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-border"></div>
+
+<!-- Decorative floating elements -->
+<div class="deco-leaf tl">🌿</div>
+<div class="deco-leaf br">🌿</div>
+<div class="deco-wave tr">🌊</div>
+<div class="deco-wave bl">🌊</div>
+
+<div class="wrapper">
+  <header>
+    <span class="header-deco">✦ Un quiz littéraire ✦</span>
+    <h1>Robinson ou <span>Vendredi</span> ?</h1>
+    <span class="ornament">— ❧ —</span>
+    <p class="subtitle">Cinq questions pour percer le mystère de votre âme... <em>Êtes-vous naufragé ou homme libre ?</em></p>
+  </header>
+
+  <!-- QUIZ SECTION -->
+  <div id="quiz-section">
+    <div class="progress-wrap">
+      <span class="progress-label" id="progress-text">Question 1 / 5</span>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="progress-fill" style="width: 20%"></div>
+      </div>
+    </div>
+
+    <div class="question-card" id="question-card">
+      <span class="question-number" id="q-number">Question I</span>
+      <p class="question-text" id="q-text"></p>
+      <div class="answers" id="answers-list"></div>
+      <div class="nav-row">
+        <button class="btn-back" id="btn-back" onclick="goBack()">← Revenir</button>
+        <button class="btn-next" id="btn-next" onclick="goNext()" disabled>Continuer →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT SECTION -->
+  <div class="result-card" id="result-card">
+    <div class="result-inner">
+      <p class="result-eyebrow">Votre personnalité révèle...</p>
+      <h2 class="result-name" id="result-name"></h2>
+      <span class="ornament">— ❧ —</span>
+      <div class="result-portrait" id="result-portrait">
+        <div class="portrait-placeholder" id="result-portrait-inner"></div>
+      </div>
+      <p class="result-quote" id="result-quote"></p>
+      <p class="result-desc" id="result-desc"></p>
+      <div class="result-traits" id="result-traits"></div>
+      <button class="btn-restart" onclick="restart()">↻ Recommencer le quiz</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const questions = [
+    {
+      text: "Si tu te retrouves seul(e) dans un endroit totalement nouveau, que fais-tu en premier ?",
+      answers: [
+        { text: "J'essaie d'organiser l'endroit et de le rendre sûr", value: "R" },
+        { text: "J'explore tout autour de moi avec enthousiasme", value: "V" },
+        { text: "Je cherche quelqu'un ou un moyen de communiquer", value: "V" },
+        { text: "Je me laisse porter par l'expérience et je vois ce qui se passe", value: "V" },
+      ]
+    },
+    {
+      text: "Tu préfères que la vie soit :",
+      answers: [
+        { text: "Organisée avec des règles claires", value: "R" },
+        { text: "Simple et libre, sans complications", value: "V" },
+        { text: "Un mélange des deux — structure et liberté", value: "M" },
+        { text: "Ça dépend de mon humeur", value: "V" },
+      ]
+    },
+    {
+      text: "Quelle description te correspond le mieux ?",
+      answers: [
+        { text: "Responsable et organisé(e)", value: "R" },
+        { text: "Spontané(e) et amoureux(se) de la liberté", value: "V" },
+        { text: "Sociable et j'aime être avec les autres", value: "V" },
+        { text: "Calme et réfléchi(e)", value: "R" },
+      ]
+    },
+    {
+      text: "Si quelqu'un te dit de faire quelque chose d'une certaine manière, tu :",
+      answers: [
+        { text: "Suis les instructions", value: "R" },
+        { text: "Préfères essayer à ta façon", value: "V" },
+        { text: "Écoutes, puis décides toi-même", value: "R" },
+        { text: "Peux refuser directement", value: "V" },
+      ]
+    },
+    {
+      text: "Tu préférerais vivre dans :",
+      answers: [
+        { text: "Une ville organisée avec des règles", value: "R" },
+        { text: "Une île naturelle et ouverte", value: "V" },
+        { text: "Un endroit calme avec quelques personnes", value: "R" },
+        { text: "N'importe où, tant que je me sens bien", value: "V" },
+      ]
+    },
+  ];
+
+  const romanNumerals = ["I","II","III","IV","V"];
+
+  const results = {
+    R: {
+      name: "Robinson Crusoé",
+      cssClass: "robinson",
+      img: "robinson.png", // 👈 Remplace par ton image (URL ou nom de fichier)
+      quote: "« Il faut tout prévoir, tout organiser — car c'est l'ordre qui fait la civilisation. »",
+      // [Placeholder]
+      desc: "Comme Robinson, tu es quelqu'un de prévoyant et de déterminé. Face à l'inconnu, tu construis, tu planifies, tu transformes le chaos en ordre. Ton sens des responsabilités est ta boussole, et tu puises ta force dans la structure que tu crées autour de toi.",
+      traits: ["Organisé(e)", "Prévoyant(e)", "Autonome", "Déterminé(e)", "Pragmatique"]
+    },
+    V: {
+      name: "Vendredi",
+      cssClass: "vendredi",
+      img: "friday.png", // 👈 Remplace par ton image (URL ou nom de fichier)
+      quote: "« La liberté n'est pas une destination — c'est une manière d'être au monde. »",
+      // [Placeholder]
+      desc: "Tu es l'esprit libre, curieux, ouvert. Comme Vendredi, tu vis l'instant avec une légèreté précieuse. Tu trouves la richesse dans les rencontres, dans la nature, dans la spontanéité. Les règles ne te définissent pas — c'est ton instinct qui te guide.",
+      traits: ["Spontané(e)", "Libre", "Curieux(se)", "Ouvert(e)", "Vivant(e)"]
+    }
+  };
+
+  let currentQ = 0;
+  let answers = new Array(questions.length).fill(null);
+
+  function renderQuestion() {
+    const q = questions[currentQ];
+    document.getElementById('q-number').textContent = `Question ${romanNumerals[currentQ]}`;
+    document.getElementById('q-text').textContent = q.text;
+
+    const list = document.getElementById('answers-list');
+    list.innerHTML = '';
+    q.answers.forEach((a, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'answer-btn' + (answers[currentQ] === i ? ' selected' : '');
+      btn.textContent = a.text;
+      btn.onclick = () => selectAnswer(i);
+      list.appendChild(btn);
+    });
+
+    document.getElementById('progress-text').textContent = `Question ${currentQ + 1} / ${questions.length}`;
+    document.getElementById('progress-fill').style.width = `${((currentQ + 1) / questions.length) * 100}%`;
+    document.getElementById('btn-next').disabled = answers[currentQ] === null;
+    document.getElementById('btn-next').textContent = currentQ === questions.length - 1 ? 'Révéler mon résultat →' : 'Continuer →';
+    document.getElementById('btn-back').style.visibility = currentQ === 0 ? 'hidden' : 'visible';
+
+    // Animate card
+    const card = document.getElementById('question-card');
+    card.style.animation = 'none';
+    card.offsetHeight;
+    card.style.animation = 'pageIn 0.45s ease both';
+  }
+
+  function selectAnswer(idx) {
+    answers[currentQ] = idx;
+    document.querySelectorAll('.answer-btn').forEach((b, i) => {
+      b.classList.toggle('selected', i === idx);
+    });
+    document.getElementById('btn-next').disabled = false;
+  }
+
+  function goNext() {
+    if (answers[currentQ] === null) return;
+    if (currentQ < questions.length - 1) {
+      currentQ++;
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  function goBack() {
+    if (currentQ > 0) {
+      currentQ--;
+      renderQuestion();
+    }
+  }
+
+  function showResult() {
+    const scores = { R: 0, V: 0 };
+    answers.forEach((ansIdx, qIdx) => {
+      const val = questions[qIdx].answers[ansIdx].value;
+      if (val === 'R') scores.R++;
+      else if (val === 'V') scores.V++;
+      else { scores.R += 0.5; scores.V += 0.5; } // M = mixed
+    });
+
+    const winner = scores.R >= scores.V ? 'R' : 'V';
+    const res = results[winner];
+
+    document.getElementById('result-name').textContent = res.name;
+    document.getElementById('result-name').className = `result-name ${res.cssClass}`;
+    document.getElementById('result-portrait').className = `result-portrait ${res.cssClass}`;
+    document.getElementById('result-portrait-inner').innerHTML = `<img src="${res.img}" alt="${res.name}" style="width:100%;height:100%;object-fit:cover;filter:sepia(15%) contrast(1.05);">`;
+    document.getElementById('result-quote').textContent = res.quote;
+    document.getElementById('result-desc').textContent = res.desc;
+
+    const traitsEl = document.getElementById('result-traits');
+    traitsEl.innerHTML = res.traits.map(t => `<span class="trait-tag">${t}</span>`).join('');
+
+    document.getElementById('quiz-section').style.display = 'none';
+    const rc = document.getElementById('result-card');
+    rc.style.display = 'block';
+    rc.classList.add('visible');
+  }
+
+  function restart() {
+    currentQ = 0;
+    answers = new Array(questions.length).fill(null);
+    document.getElementById('result-card').style.display = 'none';
+    document.getElementById('result-card').classList.remove('visible');
+    document.getElementById('quiz-section').style.display = 'block';
+    renderQuestion();
+  }
+
+  renderQuestion();
+</script>
+</body>
+</html>
